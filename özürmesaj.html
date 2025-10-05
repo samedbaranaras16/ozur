@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kırık Kalp Onarıcısı</title>
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      background:linear-gradient(160deg,#ffc0cb 0%, #ffb6c1 60%);
+      color:#111;
+      font-family:'Poppins', sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .container{
+      width:100%;
+      max-width:800px;
+      text-align:center;
+      padding:40px;
+    }
+    h1{
+      font-size:28px;
+      margin-bottom:16px;
+    }
+    p.lead{
+      font-size:20px;
+      margin-bottom:60px;
+    }
+    .animated-text span{
+      opacity:0;
+      display:inline-block;
+      transform: translateY(20px);
+      animation: fadeUp 0.6s forwards;
+      white-space: pre;
+    }
+    @keyframes fadeUp{
+      to{
+        opacity:1;
+        transform: translateY(0);
+      }
+    }
+
+    .fixed-apology {
+      position:fixed;
+      bottom:40px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:1200;
+    }
+    .apology-btn {
+      font-size:22px;
+      padding:18px 32px;
+      border-radius:16px;
+      border:none;
+      cursor:pointer;
+      box-shadow:0 12px 30px rgba(0,0,0,0.4);
+      background:linear-gradient(90deg,#ff6b6b,#ff4757);
+      color:#fff;
+      font-weight:700;
+      text-shadow:0 2px 6px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+    .apology-btn:active {
+      box-shadow:0 0 20px rgba(255,107,107,0.8),0 0 30px rgba(255,71,87,0.6);
+      transform: scale(1.1);
+    }
+
+    .popup-msg{
+      position:fixed;
+      bottom:120px;
+      left:50%;
+      transform:translateX(-50%) scale(0);
+      background:rgba(255,255,255,0.95);
+      color:#ff4757;
+      padding:16px 28px;
+      border-radius:14px;
+      font-weight:700;
+      font-size:18px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.3);
+      opacity:0;
+      z-index:1300;
+      transition: all 0.5s ease-out;
+    }
+
+    .particle{
+      position:fixed;
+      pointer-events:none;
+      z-index:1100;
+      will-change:transform,opacity;
+      display:block;
+      backface-visibility:hidden;
+      text-shadow:0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    @keyframes flyUp {
+      0% { transform: translate(var(--dx,0px),0) rotate(0deg); opacity:1 }
+      100% { transform: translate(var(--dxEnd,0px), -110vh) rotate(520deg); opacity:0 }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h1>Kırık Kalp Onarıcısı</h1>
+    <p class="lead animated-text" id="animatedMsg">Elifciğim, uyuyakaldığım için çok üzgün ve pişmanım. Uzak olsak da sana bu çiçekler ve kalplerle özrümü gönderiyorum. Bu mesajı alırken gülümse, yoksa sanırım çiçekler beni rahat bırakmayacak ❤️</p>
+  </div>
+
+  <div class="fixed-apology">
+    <button id="magicApology" class="apology-btn">Özür Butonu 💐</button>
+  </div>
+
+  <div id="popupMsg" class="popup-msg">Özür Gönderildi! 💌</div>
+
+  <script>
+    const magicBtn = document.getElementById('magicApology');
+    const popupMsg = document.getElementById('popupMsg');
+    const animatedMsg = document.getElementById('animatedMsg');
+    const EMOJIS = ['🌸','🌺','🌼','💐','💖','🦋','🌷'];
+
+    function animateText(textElement){
+      const text = textElement.textContent;
+      textElement.textContent = '';
+      for(let i=0;i<text.length;i++){
+        const char = text[i];
+        const span = document.createElement('span');
+        span.textContent = char === ' ' ? '\u00A0' : char;
+        span.style.animationDelay = `${i*0.05}s`;
+        textElement.appendChild(span);
+      }
+    }
+    animateText(animatedMsg);
+
+    function spawnParticle(originX, originY){
+      const span = document.createElement('span');
+      span.className = 'particle';
+      const emoji = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+      span.textContent = emoji;
+
+      const x = originX + (Math.random()*160 - 80);
+      const y = originY + (Math.random()*60 - 30);
+      span.style.left = `${x}px`;
+      span.style.top = `${y}px`;
+
+      const drift = (Math.random()*600 - 300).toFixed(0)+'px';
+      span.style.setProperty('--dx','0px');
+      span.style.setProperty('--dxEnd',drift);
+
+      const size = Math.round(24 + Math.random()*48);
+      span.style.fontSize = size+'px';
+      span.style.opacity = 1;
+
+      const duration = 8;
+      const delay = (Math.random()*0.6).toFixed(2);
+      span.style.animation = `flyUp ${duration}s cubic-bezier(.2,.9,.2,1) ${delay}s forwards`;
+
+      document.body.appendChild(span);
+      setTimeout(()=>span.remove(),(duration+parseFloat(delay))*1000+200);
+    }
+
+    magicBtn.addEventListener('click', ()=>{
+      popupMsg.style.opacity = '1';
+      popupMsg.style.transform = 'translateX(-50%) scale(1)';
+      setTimeout(()=>{
+        popupMsg.style.opacity = '0';
+        popupMsg.style.transform = 'translateX(-50%) scale(0)';
+      },1500);
+
+      const rect = magicBtn.getBoundingClientRect();
+      const originX = rect.left + rect.width/2;
+      const originY = rect.top + rect.height/2;
+      const totalDuration = 8000;
+      const interval = 80;
+      const endTime = Date.now() + totalDuration;
+      const timer = setInterval(()=>{
+        spawnParticle(originX, originY);
+        if(Date.now() > endTime) clearInterval(timer);
+      }, interval);
+
+      magicBtn.animate([
+        { boxShadow: '0 12px 30px rgba(0,0,0,0.4)' },
+        { boxShadow: '0 0 20px rgba(255,107,107,0.8),0 0 30px rgba(255,71,87,0.6)' },
+        { boxShadow: '0 12px 30px rgba(0,0,0,0.4)' }
+      ], { duration: 700, easing: 'ease-out' });
+    });
+  </script>
+</body>
+</html>
